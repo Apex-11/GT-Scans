@@ -1,0 +1,840 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GT Scans — Read Manga</title>
+  <meta name="description" content="GT Scans — Your #1 source for high-quality manga translations by the GT Scans group." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0d0d12;--bg2:#13131b;--bg3:#1a1a26;--surface:#1e1e2e;--surface2:#252538;
+      --border:rgba(255,255,255,.07);--red:#e63946;--red2:#c1121f;
+      --red-glow:rgba(230,57,70,.35);--red-dim:rgba(230,57,70,.12);
+      --text:#eaeaf0;--text2:#9898b0;--text3:#555570;
+      --accent:#ff6b6b;--radius:12px;--radius-lg:20px;
+      --trans:.22s cubic-bezier(.4,0,.2,1);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    button{font-family:inherit;cursor:pointer;border:none;outline:none}
+    input,textarea,select{font-family:inherit;outline:none}
+    img{display:block;max-width:100%}
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:var(--bg2)}
+    ::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:99px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--red)}
+
+    .page{display:none;min-height:100vh;animation:fadeIn .3s ease}
+    .page.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* NAVBAR */
+    .navbar{
+      position:sticky;top:0;z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 28px;height:64px;
+      background:rgba(13,13,18,.9);backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-logo{
+      font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:900;letter-spacing:-.5px;
+      background:linear-gradient(135deg,var(--red),var(--accent));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      cursor:pointer;user-select:none;
+    }
+    .nav-logo span{color:var(--text2);-webkit-text-fill-color:var(--text2);font-weight:400;font-size:1rem;margin-left:4px}
+    .nav-right{display:flex;align-items:center;gap:12px}
+    .nav-admin-btn{
+      width:40px;height:40px;border-radius:50%;
+      background:var(--surface);border:1px solid var(--border);
+      color:var(--text2);font-size:1.4rem;
+      display:flex;align-items:center;justify-content:center;transition:var(--trans);
+    }
+    .nav-admin-btn:hover{background:var(--red-dim);border-color:var(--red);color:var(--red);transform:scale(1.08)}
+    .nav-admin-badge{
+      background:var(--red);color:#fff;font-size:.7rem;font-weight:700;
+      padding:3px 10px;border-radius:99px;font-family:'Outfit',sans-serif;letter-spacing:.5px;
+    }
+    .nav-social-btn{
+      width:36px;height:36px;border-radius:50%;
+      background:var(--surface);border:1px solid var(--border);
+      color:var(--text3);
+      display:flex;align-items:center;justify-content:center;
+      transition:var(--trans);text-decoration:none;
+    }
+    #discordBtn:hover{background:rgba(88,101,242,.15);border-color:#5865f2;color:#5865f2;}
+    #twitterBtn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#fff;}
+
+    /* HERO */
+    .hero{text-align:center;padding:72px 24px 48px;position:relative;overflow:hidden}
+    .hero::before{
+      content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+      width:600px;height:400px;
+      background:radial-gradient(ellipse,var(--red-glow) 0%,transparent 70%);pointer-events:none;
+    }
+    .hero-eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--red-dim);border:1px solid rgba(230,57,70,.3);
+      color:var(--red);font-size:.78rem;font-weight:600;
+      padding:5px 14px;border-radius:99px;margin-bottom:20px;
+      letter-spacing:.8px;text-transform:uppercase;
+    }
+    .hero h1{
+      font-family:'Outfit',sans-serif;font-size:clamp(2.4rem,6vw,4rem);
+      font-weight:900;line-height:1.08;letter-spacing:-1.5px;margin-bottom:16px;
+    }
+    .hero h1 em{
+      font-style:normal;
+      background:linear-gradient(135deg,var(--red),var(--accent));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .hero p{font-size:1.05rem;color:var(--text2);max-width:480px;margin:0 auto 36px;line-height:1.7}
+    .hero-stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
+    .stat{text-align:center}
+    .stat-num{font-family:'Outfit',sans-serif;font-size:1.8rem;font-weight:800;color:var(--red)}
+    .stat-label{font-size:.78rem;color:var(--text3);margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+
+    /* SECTION */
+    .section-header{display:flex;align-items:center;justify-content:space-between;padding:0 28px;margin-bottom:24px}
+    .section-title{
+      font-family:'Outfit',sans-serif;font-size:1.3rem;font-weight:700;
+      display:flex;align-items:center;gap:10px;
+    }
+    .section-title::before{
+      content:'';display:block;width:4px;height:22px;
+      background:linear-gradient(to bottom,var(--red),var(--accent));border-radius:99px;
+    }
+
+    /* MANGA GRID */
+    .manga-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));
+      gap:20px;padding:0 28px 60px;
+    }
+    .manga-card{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:var(--trans);
+    }
+    .manga-card:hover{
+      transform:translateY(-5px) scale(1.02);border-color:var(--red);
+      box-shadow:0 16px 48px rgba(0,0,0,.5),0 0 0 1px var(--red);
+    }
+    .manga-card:hover .card-cover-img{transform:scale(1.06)}
+    .card-cover{position:relative;padding-top:140%;overflow:hidden;background:var(--bg3)}
+    .card-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+    .card-cover-placeholder{
+      position:absolute;inset:0;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;gap:8px;color:var(--text3);
+    }
+    .card-badge{
+      position:absolute;top:8px;right:8px;background:var(--red);color:#fff;
+      font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:6px;
+      font-family:'Outfit',sans-serif;letter-spacing:.5px;
+    }
+    .card-body{padding:12px 14px 14px}
+    .card-title{
+      font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:700;line-height:1.3;
+      margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    }
+    .card-meta{font-size:.75rem;color:var(--text3)}
+    .card-meta span{color:var(--text2)}
+
+    .empty-state{text-align:center;padding:80px 24px;color:var(--text3)}
+    .empty-state h3{font-family:'Outfit',sans-serif;font-size:1.3rem;color:var(--text2);margin-bottom:8px}
+    .empty-state p{font-size:.9rem}
+
+    /* DETAIL */
+    .detail-hero{position:relative;overflow:hidden;min-height:320px}
+    .detail-hero-bg{
+      position:absolute;inset:0;background-size:cover;background-position:center;
+      filter:blur(22px) brightness(.3) saturate(.7);transform:scale(1.1);
+    }
+    .detail-hero-overlay{
+      position:absolute;inset:0;
+      background:linear-gradient(to bottom,rgba(13,13,18,.4),var(--bg));
+    }
+    .detail-hero-content{
+      position:relative;z-index:2;display:flex;gap:28px;
+      padding:40px 28px 36px;align-items:flex-end;
+    }
+    .detail-cover{width:160px;min-width:160px;border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.7);overflow:hidden;background:var(--bg3)}
+    .detail-cover img{width:100%;display:block}
+    .detail-cover-ph{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;color:var(--text3)}
+    .detail-info{flex:1}
+    .detail-title{
+      font-family:'Outfit',sans-serif;font-size:clamp(1.4rem,4vw,2.4rem);
+      font-weight:900;line-height:1.1;margin-bottom:10px;text-shadow:0 2px 20px rgba(0,0,0,.8);
+    }
+    .detail-desc{font-size:.9rem;color:var(--text2);line-height:1.7;max-width:600px;margin-bottom:16px}
+    .detail-chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      background:var(--red-dim);border:1px solid rgba(230,57,70,.25);
+      color:var(--red);font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:99px;
+    }
+    .back-btn{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--surface);border:1px solid var(--border);
+      color:var(--text2);font-size:.85rem;font-weight:500;
+      padding:8px 16px;border-radius:99px;transition:var(--trans);margin:20px 28px 0;
+      cursor:pointer;
+    }
+    .back-btn:hover{background:var(--surface2);color:var(--text);border-color:rgba(255,255,255,.15)}
+
+    .chapters-section{padding:28px 28px 60px}
+    .chapters-title{
+      font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:700;
+      margin-bottom:16px;display:flex;align-items:center;gap:8px;
+    }
+    .chapters-title::before{content:'';display:block;width:3px;height:18px;background:var(--red);border-radius:99px}
+    .chapter-list{display:flex;flex-direction:column;gap:8px}
+    .chapter-item{
+      display:flex;align-items:center;justify-content:space-between;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:14px 18px;cursor:pointer;transition:var(--trans);
+    }
+    .chapter-item:hover{background:var(--surface2);border-color:var(--red);transform:translateX(4px)}
+    .chapter-item-left{display:flex;align-items:center;gap:14px}
+    .chapter-num{font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:800;color:var(--red);min-width:60px}
+    .chapter-name{font-size:.9rem;font-weight:500}
+    .chapter-arrow{color:var(--text3);font-size:1rem;transition:var(--trans)}
+    .chapter-item:hover .chapter-arrow{color:var(--red);transform:translateX(3px)}
+
+    /* READER */
+    .reader-nav{
+      position:sticky;top:64px;z-index:90;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:12px 28px;background:rgba(13,13,18,.97);backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+    }
+    .reader-chapter-info{text-align:center}
+    .reader-manga-title{font-size:.75rem;color:var(--text3);margin-bottom:2px}
+    .reader-ch-title{font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:700}
+    .reader-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      background:var(--surface);border:1px solid var(--border);
+      color:var(--text2);font-size:.82rem;font-weight:500;
+      padding:8px 14px;border-radius:99px;transition:var(--trans);cursor:pointer;
+    }
+    .reader-btn:hover{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+    .reader-btn:disabled{opacity:.3;pointer-events:none}
+    .reader-pages{max-width:800px;margin:0 auto;padding:0 0 60px}
+    .reader-page-img{width:100%;display:block}
+    .reader-end{text-align:center;padding:40px 24px;border-top:1px solid var(--border);margin-top:20px}
+    .reader-end p{color:var(--text2);margin-bottom:16px;font-size:.9rem}
+    .reader-end-btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+
+    /* MODALS */
+    .modal-overlay{
+      position:fixed;inset:0;z-index:1000;
+      background:rgba(0,0,0,.78);backdrop-filter:blur(8px);
+      display:flex;align-items:center;justify-content:center;padding:20px;
+      opacity:0;pointer-events:none;transition:opacity .25s ease;
+    }
+    .modal-overlay.open{opacity:1;pointer-events:all}
+    .modal{
+      background:var(--bg2);border:1px solid var(--border);
+      border-radius:var(--radius-lg);width:100%;max-width:440px;
+      padding:32px 28px;position:relative;
+      transform:translateY(16px) scale(.97);
+      transition:transform .28s cubic-bezier(.34,1.4,.64,1);
+      max-height:90vh;overflow-y:auto;
+    }
+    .modal-overlay.open .modal{transform:translateY(0) scale(1)}
+    .modal-close{
+      position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;
+      background:var(--surface);border:1px solid var(--border);
+      color:var(--text2);font-size:1rem;display:flex;align-items:center;justify-content:center;
+      transition:var(--trans);cursor:pointer;
+    }
+    .modal-close:hover{background:var(--red-dim);color:var(--red);border-color:var(--red)}
+    .modal-icon{
+      width:52px;height:52px;border-radius:50%;
+      background:var(--red-dim);border:1px solid rgba(230,57,70,.3);
+      display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:20px;
+    }
+    .modal-title{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:6px}
+    .modal-sub{font-size:.85rem;color:var(--text2);margin-bottom:24px;line-height:1.5}
+    .steps-bar{display:flex;gap:6px;margin-bottom:24px}
+    .step-dot{flex:1;height:4px;border-radius:99px;background:var(--surface2);transition:background .3s ease}
+    .step-dot.done{background:var(--red)}
+    .step-dot.active{background:var(--accent)}
+
+    .form-group{margin-bottom:16px}
+    .form-label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:7px;letter-spacing:.3px}
+    .form-input{
+      width:100%;background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);color:var(--text);padding:11px 14px;font-size:.9rem;
+      transition:border-color .2s ease,box-shadow .2s ease;
+    }
+    .form-input:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-dim)}
+    textarea.form-input{resize:vertical;min-height:90px}
+    .form-input-file{
+      width:100%;background:var(--surface);border:1px dashed var(--border);
+      border-radius:var(--radius);padding:18px;text-align:center;
+      color:var(--text3);font-size:.85rem;cursor:pointer;transition:var(--trans);
+      position:relative;
+    }
+    .form-input-file:hover{border-color:var(--red);color:var(--text2);background:var(--red-dim)}
+    .form-input-file input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .file-preview{margin-top:10px;border-radius:8px;overflow:hidden;max-height:140px;object-fit:cover;width:100%}
+    .file-count{margin-top:8px;font-size:.78rem;color:var(--text2);text-align:center}
+
+    .quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+    .quiz-opt{
+      display:flex;align-items:center;gap:12px;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:12px 16px;cursor:pointer;transition:var(--trans);
+    }
+    .quiz-opt:hover{border-color:var(--red);background:var(--red-dim)}
+    .quiz-opt input[type=radio]{accent-color:var(--red);width:16px;height:16px;flex-shrink:0}
+    .quiz-opt-label{font-size:.9rem;font-weight:500;cursor:pointer}
+
+    .btn-primary{
+      width:100%;padding:13px 20px;
+      background:linear-gradient(135deg,var(--red2),var(--red));
+      color:#fff;font-size:.95rem;font-weight:700;border-radius:var(--radius);
+      letter-spacing:.3px;transition:var(--trans);font-family:'Outfit',sans-serif;
+      box-shadow:0 4px 20px var(--red-glow);cursor:pointer;
+    }
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 28px var(--red-glow)}
+    .btn-primary:active{transform:translateY(0)}
+    .btn-primary:disabled{opacity:.45;pointer-events:none}
+    .btn-secondary{
+      padding:10px 18px;background:var(--surface);border:1px solid var(--border);
+      color:var(--text2);font-size:.85rem;font-weight:600;border-radius:var(--radius);transition:var(--trans);cursor:pointer;
+    }
+    .btn-secondary:hover{background:var(--surface2);color:var(--text)}
+
+    .error-msg{
+      background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.3);
+      color:var(--red);font-size:.82rem;padding:10px 14px;
+      border-radius:var(--radius);margin-bottom:14px;display:none;
+    }
+    .error-msg.show{display:block;animation:shake .3s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+    .ban-msg{
+      background:rgba(230,57,70,.08);border:1px solid rgba(230,57,70,.3);
+      color:var(--red);text-align:center;padding:20px;border-radius:var(--radius);
+    }
+    .ban-msg h3{font-family:'Outfit',sans-serif;font-size:1.1rem;margin-bottom:8px}
+    .ban-msg p{font-size:.82rem;opacity:.75;line-height:1.5}
+
+    /* ADMIN */
+    .admin-page{padding:32px 28px 60px;max-width:720px;margin:0 auto}
+    .admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+    .admin-title{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900}
+    .admin-title small{display:block;font-size:.8rem;color:var(--text3);font-weight:400;margin-top:2px;font-family:'Inter',sans-serif}
+    .logout-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      background:transparent;border:1px solid var(--border);
+      color:var(--text3);font-size:.8rem;font-weight:600;
+      padding:7px 14px;border-radius:99px;transition:var(--trans);cursor:pointer;
+    }
+    .logout-btn:hover{border-color:var(--red);color:var(--red)}
+    .admin-tabs{display:flex;gap:4px;background:var(--surface);border-radius:var(--radius);padding:4px;margin-bottom:28px}
+    .admin-tab{
+      flex:1;padding:10px;border-radius:8px;background:transparent;color:var(--text2);
+      font-size:.85rem;font-weight:600;transition:var(--trans);font-family:'Outfit',sans-serif;cursor:pointer;
+    }
+    .admin-tab.active{background:var(--red);color:#fff}
+    .admin-tab-content{display:none}
+    .admin-tab-content.active{display:block;animation:fadeIn .2s ease}
+    .card-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+    .card-form-title{font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+    .success-flash{
+      background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);
+      color:#4ade80;font-size:.82rem;padding:10px 14px;border-radius:var(--radius);margin-bottom:14px;display:none;
+    }
+    .success-flash.show{display:block}
+    .pages-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .page-thumb{width:70px;height:100px;border-radius:6px;object-fit:cover;border:1px solid var(--border)}
+    .divider{height:1px;background:var(--border);margin:24px 0}
+
+    @media(max-width:600px){
+      .detail-hero-content{flex-direction:column;align-items:flex-start}
+      .detail-cover{width:120px;min-width:120px}
+      .manga-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:0 16px 50px}
+      .hero{padding:48px 16px 36px}
+      .reader-nav{padding:10px 16px}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-logo" onclick="goHome()">GT<span>Scans</span></div>
+  <div class="nav-right">
+    <a href="https://discord.gg/qjcHuCSK95" target="_blank" rel="noopener" class="nav-social-btn" title="Join our Discord" id="discordBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+    </a>
+    <a href="https://twitter.com/gtscans" target="_blank" rel="noopener" class="nav-social-btn" title="@gtscans on X" id="twitterBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <span id="adminBadge" class="nav-admin-badge" style="display:none">ADMIN</span>
+    <button class="nav-admin-btn" id="adminBtn" title="Admin Login" onclick="handleAdminBtnClick()">+</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-eyebrow">&#9889; Official Releases</div>
+    <h1>Read Manga with<br/><em>GT Scans</em></h1>
+    <p>High-quality manga translations brought to you by the GT Scans group. New chapters released regularly.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="statTitles">0</div><div class="stat-label">Titles</div></div>
+      <div class="stat"><div class="stat-num" id="statChapters">0</div><div class="stat-label">Chapters</div></div>
+    </div>
+  </section>
+  <div class="section-header"><div class="section-title">All Titles</div></div>
+  <div class="manga-grid" id="mangaGrid"></div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <button class="back-btn" onclick="goHome()">&#8592; Back to Library</button>
+  <div class="detail-hero">
+    <div class="detail-hero-bg" id="detailBg"></div>
+    <div class="detail-hero-overlay"></div>
+    <div class="detail-hero-content">
+      <div class="detail-cover" id="detailCoverWrap"></div>
+      <div class="detail-info">
+        <div class="detail-title" id="detailTitle"></div>
+        <div class="detail-desc" id="detailDesc"></div>
+        <div class="detail-chips">
+          <span class="chip">GT Scans</span>
+          <span class="chip" id="detailChapCount"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chapters-section">
+    <div class="chapters-title">Chapters</div>
+    <div class="chapter-list" id="chapterList"></div>
+  </div>
+</div>
+
+<!-- READER -->
+<div class="page" id="page-reader">
+  <div class="reader-nav">
+    <button class="reader-btn" id="prevChBtn">&#8592; <span>Prev</span></button>
+    <div class="reader-chapter-info">
+      <div class="reader-manga-title" id="readerMangaTitle"></div>
+      <div class="reader-ch-title" id="readerChTitle"></div>
+    </div>
+    <button class="reader-btn" id="nextChBtn"><span>Next</span> &#8594;</button>
+  </div>
+  <div class="reader-pages" id="readerPages"></div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="admin-page">
+    <div class="admin-header">
+      <div class="admin-title">Admin Panel<small>GT Scans &#8212; Content Management</small></div>
+      <button class="logout-btn" onclick="adminLogout()">Logout</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" id="tab-addTitle" onclick="switchTab('addTitle')">&#128218; Add Title</button>
+      <button class="admin-tab" id="tab-addChapter" onclick="switchTab('addChapter')">&#128196; Add Chapter</button>
+    </div>
+    <div class="admin-tab-content active" id="content-addTitle">
+      <div class="card-form">
+        <div class="card-form-title">&#128218; New Title</div>
+        <div class="success-flash" id="titleSuccess">Title added successfully!</div>
+        <div class="form-group">
+          <label class="form-label" for="titleName">Manga Name *</label>
+          <input class="form-input" type="text" id="titleName" placeholder="e.g. Attack on Titan" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cover Image *</label>
+          <div class="form-input-file">
+            <input type="file" id="coverFile" accept="image/*" onchange="handleCoverFile(this)" />
+            &#128193; Click to upload cover image
+          </div>
+          <img id="coverPreview" class="file-preview" style="display:none" alt="Cover preview" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="titleDesc">Description</label>
+          <textarea class="form-input" id="titleDesc" placeholder="Write a short synopsis..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="addTitle()">+ Add Title</button>
+      </div>
+    </div>
+    <div class="admin-tab-content" id="content-addChapter">
+      <div class="card-form">
+        <div class="card-form-title">&#128196; New Chapter</div>
+        <div class="success-flash" id="chapterSuccess">Chapter added successfully!</div>
+        <div class="form-group">
+          <label class="form-label" for="chapterTitle">Select Title *</label>
+          <select class="form-input" id="chapterTitle"><option value="">&#8212; Select a manga &#8212;</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="chapterNum">Chapter Number *</label>
+          <input class="form-input" type="number" id="chapterNum" placeholder="e.g. 1" min="0" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="chapterName">Chapter Name</label>
+          <input class="form-input" type="text" id="chapterName" placeholder="e.g. The Beginning" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pages * <small style="color:var(--text3);font-weight:400">(select multiple, in order)</small></label>
+          <div class="form-input-file">
+            <input type="file" id="pagesFile" accept="image/*" multiple onchange="handlePagesFile(this)" />
+            &#128193; Click to upload pages (multiple images)
+          </div>
+          <div id="fileCount" class="file-count"></div>
+          <div class="pages-preview" id="pagesPreview"></div>
+        </div>
+        <button class="btn-primary" onclick="addChapter()">+ Add Chapter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeLoginModal()">&#10005;</button>
+
+    <div id="banState" style="display:none">
+      <div class="modal-icon">&#128683;</div>
+      <div class="modal-title">Access Revoked</div>
+      <div class="divider"></div>
+      <div class="ban-msg">
+        <h3>You are permanently banned.</h3>
+        <p>You provided an incorrect answer during the verification process. Access to the admin panel has been permanently revoked on this device.</p>
+      </div>
+    </div>
+
+    <div id="step1">
+      <div class="modal-icon">&#128272;</div>
+      <div class="modal-title">Admin Login</div>
+      <div class="modal-sub">Enter the admin password to continue.</div>
+      <div class="steps-bar">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="error-msg" id="passErr">Incorrect password. Access has been revoked.</div>
+      <div class="form-group">
+        <label class="form-label" for="passInput">Password</label>
+        <input class="form-input" type="password" id="passInput" placeholder="Enter admin password" />
+      </div>
+      <button class="btn-primary" onclick="submitPassword()">Continue &#8594;</button>
+    </div>
+
+    <div id="step2" style="display:none">
+      <div class="modal-icon">&#10067;</div>
+      <div class="modal-title">Verification &#8212; 1 of 3</div>
+      <div class="modal-sub">Answer the following question correctly to proceed.</div>
+      <div class="steps-bar">
+        <div class="step-dot done"></div><div class="step-dot active"></div>
+        <div class="step-dot"></div><div class="step-dot"></div>
+      </div>
+      <div class="error-msg" id="q1Err">Wrong answer. Access has been permanently revoked.</div>
+      <p style="font-size:.9rem;font-weight:600;margin-bottom:14px;line-height:1.5">Who made GT Scans?</p>
+      <div class="quiz-options">
+        <label class="quiz-opt"><input type="radio" name="q1" value="a" /><span class="quiz-opt-label">a. Apex</span></label>
+        <label class="quiz-opt"><input type="radio" name="q1" value="b" /><span class="quiz-opt-label">b. Apex 2.0</span></label>
+        <label class="quiz-opt"><input type="radio" name="q1" value="c" /><span class="quiz-opt-label">c. Noone</span></label>
+        <label class="quiz-opt"><input type="radio" name="q1" value="d" /><span class="quiz-opt-label">d. Luluchod</span></label>
+      </div>
+      <button class="btn-primary" onclick="submitQ1()">Continue &#8594;</button>
+    </div>
+
+    <div id="step3" style="display:none">
+      <div class="modal-icon">&#11088;</div>
+      <div class="modal-title">Verification &#8212; 2 of 3</div>
+      <div class="modal-sub">Answer the following question correctly to proceed.</div>
+      <div class="steps-bar">
+        <div class="step-dot done"></div><div class="step-dot done"></div>
+        <div class="step-dot active"></div><div class="step-dot"></div>
+      </div>
+      <div class="error-msg" id="q2Err">Wrong answer. Access has been permanently revoked.</div>
+      <p style="font-size:.9rem;font-weight:600;margin-bottom:14px">Rate GT Scans /10</p>
+      <div class="form-group">
+        <input class="form-input" type="number" id="ratingInput" placeholder="Enter your rating" min="0" />
+      </div>
+      <button class="btn-primary" onclick="submitQ2()">Continue &#8594;</button>
+    </div>
+
+    <div id="step4" style="display:none">
+      <div class="modal-icon">&#127775;</div>
+      <div class="modal-title">Verification &#8212; 3 of 3</div>
+      <div class="modal-sub">Final question. Answer correctly to unlock admin access.</div>
+      <div class="steps-bar">
+        <div class="step-dot done"></div><div class="step-dot done"></div>
+        <div class="step-dot done"></div><div class="step-dot active"></div>
+      </div>
+      <div class="error-msg" id="q3Err">Wrong answer. Access has been permanently revoked.</div>
+      <p style="font-size:.9rem;font-weight:600;margin-bottom:14px;line-height:1.5">Are GT Scans translations accurate?</p>
+      <div class="quiz-options">
+        <label class="quiz-opt"><input type="radio" name="q3" value="a" /><span class="quiz-opt-label">a. Yes</span></label>
+        <label class="quiz-opt"><input type="radio" name="q3" value="b" /><span class="quiz-opt-label">b. No</span></label>
+        <label class="quiz-opt"><input type="radio" name="q3" value="c" /><span class="quiz-opt-label">c. All heil GT Scans</span></label>
+        <label class="quiz-opt"><input type="radio" name="q3" value="d" /><span class="quiz-opt-label">d. I love apex</span></label>
+      </div>
+      <button class="btn-primary" onclick="submitQ3()">Unlock Admin &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASS='AdbaOwdb9neagJwbndaApexSolosmen27adbzaiwb?./??';
+const Q1_ANS='b';const Q2_ANS='67';const Q3_ANS='c';
+const KEY_BAN='gt_banned';const KEY_SESSION='gt_admin_session';
+const KEY_TITLES='gt_titles';const KEY_CHAPTERS='gt_chapters';
+const isBanned=()=>localStorage.getItem(KEY_BAN)==='true';
+const isAdmin=()=>localStorage.getItem(KEY_SESSION)==='true';
+const getTitles=()=>JSON.parse(localStorage.getItem(KEY_TITLES)||'[]');
+const getChapters=()=>JSON.parse(localStorage.getItem(KEY_CHAPTERS)||'[]');
+const saveTitles=t=>localStorage.setItem(KEY_TITLES,JSON.stringify(t));
+const saveChapters=c=>localStorage.setItem(KEY_CHAPTERS,JSON.stringify(c));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+let currentTitleId=null,currentChapterId=null;
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){renderHome();showPage('home');}
+function openTitle(id){currentTitleId=id;renderDetail(id);showPage('detail');}
+function openChapter(id){currentChapterId=id;renderReader(id);showPage('reader');}
+
+function renderHome(){
+  const titles=getTitles();const chs=getChapters();
+  document.getElementById('statTitles').textContent=titles.length;
+  document.getElementById('statChapters').textContent=chs.length;
+  const grid=document.getElementById('mangaGrid');
+  if(!titles.length){
+    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><svg width="56" height="56" fill="none" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" stroke="#555570" stroke-width="1.5"/><path d="M8 10h8M8 14h5" stroke="#555570" stroke-width="1.5" stroke-linecap="round"/></svg><h3>No titles yet</h3><p>Admins have not added any manga titles yet.</p></div>';
+    return;
+  }
+  grid.innerHTML=titles.map(t=>{
+    const tc=chs.filter(c=>c.titleId===t.id);
+    const mx=tc.length?Math.max(...tc.map(c=>Number(c.number))):null;
+    const cov=t.cover?'<img class="card-cover-img" src="'+t.cover+'" alt="'+esc(t.name)+'" loading="lazy"/>'
+      :'<div class="card-cover-placeholder"><svg width="36" height="36" fill="none" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" stroke="#555570" stroke-width="1.5"/></svg><span style="font-size:.72rem">No Cover</span></div>';
+    return '<div class="manga-card" onclick="openTitle(\''+t.id+'\')"><div class="card-cover">'+cov+(mx!==null?'<div class="card-badge">CH '+mx+'</div>':'')+'</div><div class="card-body"><div class="card-title">'+esc(t.name)+'</div><div class="card-meta"><span>'+tc.length+'</span> Chapter'+(tc.length!==1?'s':'')+'</div></div></div>';
+  }).join('');
+}
+
+function renderDetail(titleId){
+  const titles=getTitles();const chapters=getChapters();
+  const title=titles.find(t=>t.id===titleId);if(!title)return goHome();
+  const chs=chapters.filter(c=>c.titleId===titleId).sort((a,b)=>Number(a.number)-Number(b.number));
+  document.getElementById('detailTitle').textContent=title.name;
+  document.getElementById('detailDesc').textContent=title.description||'No description available.';
+  document.getElementById('detailChapCount').textContent=chs.length+' Chapter'+(chs.length!==1?'s':'');
+  document.getElementById('detailBg').style.backgroundImage=title.cover?'url(\''+title.cover+'\')':'none';
+  const cw=document.getElementById('detailCoverWrap');
+  cw.innerHTML=title.cover?'<img src="'+title.cover+'" alt="'+esc(title.name)+'" style="width:100%;display:block"/>'
+    :'<div class="detail-cover-ph"><svg width="36" height="36" fill="none" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" stroke="#555570" stroke-width="1.5"/></svg></div>';
+  const list=document.getElementById('chapterList');
+  if(!chs.length){list.innerHTML='<div class="empty-state"><h3>No chapters yet</h3><p>Check back soon!</p></div>';return;}
+  list.innerHTML=chs.map(c=>'<div class="chapter-item" onclick="openChapter(\''+c.id+'\')"><div class="chapter-item-left"><div class="chapter-num">CH '+c.number+'</div><div class="chapter-name">'+esc(c.name||'Chapter '+c.number)+'</div></div><div class="chapter-arrow">&#8250;</div></div>').join('');
+}
+
+function renderReader(chapterId){
+  const chapters=getChapters();const titles=getTitles();
+  const ch=chapters.find(c=>c.id===chapterId);if(!ch)return goHome();
+  const title=titles.find(t=>t.id===ch.titleId);
+  const tc=chapters.filter(c=>c.titleId===ch.titleId).sort((a,b)=>Number(a.number)-Number(b.number));
+  const idx=tc.findIndex(c=>c.id===chapterId);
+  document.getElementById('readerMangaTitle').textContent=title?title.name:'';
+  document.getElementById('readerChTitle').textContent='Chapter '+ch.number+(ch.name?' - '+ch.name:'');
+  const prev=document.getElementById('prevChBtn');const next=document.getElementById('nextChBtn');
+  prev.disabled=idx<=0;next.disabled=idx>=tc.length-1;
+  prev.onclick=idx>0?function(){openChapter(tc[idx-1].id);}:null;
+  next.onclick=idx<tc.length-1?function(){openChapter(tc[idx+1].id);}:null;
+  const pd=document.getElementById('readerPages');
+  if(!ch.pages||!ch.pages.length){pd.innerHTML='<div style="text-align:center;padding:80px 24px;color:var(--text3)">No pages uploaded.</div>';return;}
+  var phtml=ch.pages.map(function(p,i){return '<img class="reader-page-img" src="'+p+'" alt="Page '+(i+1)+'" loading="lazy"/>';}).join('');
+  var endhtml='<div class="reader-end"><p>&#8212; End of Chapter '+ch.number+' &#8212;</p><div class="reader-end-btns">';
+  if(idx>0)endhtml+='<button class="reader-btn" onclick="openChapter(\''+tc[idx-1].id+'\')">&#8592; Prev Chapter</button>';
+  endhtml+='<button class="reader-btn" onclick="openTitle(\''+ch.titleId+'\')">Chapter List</button>';
+  if(idx<tc.length-1)endhtml+='<button class="btn-primary" style="width:auto;padding:10px 20px" onclick="openChapter(\''+tc[idx+1].id+'\')">Next Chapter &#8594;</button>';
+  endhtml+='</div></div>';
+  pd.innerHTML=phtml+endhtml;
+}
+
+function handleAdminBtnClick(){
+  if(isAdmin()){populateTitleSelect();showPage('admin');}
+  else openLoginModal();
+}
+function updateNavBadge(){
+  document.getElementById('adminBadge').style.display=isAdmin()?'inline-block':'none';
+  document.getElementById('adminBtn').title=isAdmin()?'Go to Admin Panel':'Admin Login';
+}
+function openLoginModal(){
+  document.getElementById('loginModal').classList.add('open');
+  if(isBanned())showBanState();else showStep(1);
+}
+function closeLoginModal(){document.getElementById('loginModal').classList.remove('open');}
+function showBanState(){
+  ['step1','step2','step3','step4'].forEach(function(id){document.getElementById(id).style.display='none';});
+  document.getElementById('banState').style.display='block';
+}
+function showStep(n){
+  document.getElementById('banState').style.display='none';
+  ['step1','step2','step3','step4'].forEach(function(id,i){document.getElementById(id).style.display=(i+1===n)?'block':'none';});
+  if(n===1)document.getElementById('passInput').value='';
+}
+function ban(errId){
+  localStorage.setItem(KEY_BAN,'true');
+  sessionStorage.removeItem(KEY_SESSION);
+  document.getElementById(errId).classList.add('show');
+  setTimeout(function(){showBanState();},900);
+}
+function submitPassword(){
+  if(document.getElementById('passInput').value===PASS)showStep(2);
+  else ban('passErr');
+}
+function submitQ1(){
+  var s=document.querySelector('input[name="q1"]:checked');
+  if(!s)return;
+  if(s.value===Q1_ANS)showStep(3);else ban('q1Err');
+}
+function submitQ2(){
+  var v=String(document.getElementById('ratingInput').value).trim();
+  if(v===Q2_ANS)showStep(4);else ban('q2Err');
+}
+function submitQ3(){
+  var s=document.querySelector('input[name="q3"]:checked');
+  if(!s)return;
+  if(s.value===Q3_ANS){
+    localStorage.setItem(KEY_SESSION,'true');
+    closeLoginModal();updateNavBadge();populateTitleSelect();showPage('admin');
+  }else ban('q3Err');
+}
+function adminLogout(){localStorage.removeItem(KEY_SESSION);updateNavBadge();goHome();}
+function switchTab(tab){
+  document.querySelectorAll('.admin-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.admin-tab-content').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('content-'+tab).classList.add('active');
+  if(tab==='addChapter')populateTitleSelect();
+}
+
+// ---- Image compression via canvas ----
+function compressImage(dataUrl, maxW, quality){
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.onload=function(){
+      var w=img.width,h=img.height;
+      if(w>maxW){h=Math.round(h*(maxW/w));w=maxW;}
+      var canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      resolve(canvas.toDataURL('image/jpeg',quality));
+    };
+    img.src=dataUrl;
+  });
+}
+
+var coverBase64=null;
+function handleCoverFile(input){
+  var file=input.files[0];if(!file)return;
+  var r=new FileReader();
+  r.onload=function(e){
+    compressImage(e.target.result,600,0.75).then(function(compressed){
+      coverBase64=compressed;
+      var p=document.getElementById('coverPreview');p.src=compressed;p.style.display='block';
+    });
+  };
+  r.readAsDataURL(file);
+}
+
+var pagesBase64=[];
+function handlePagesFile(input){
+  var files=Array.from(input.files);if(!files.length)return;
+  document.getElementById('fileCount').textContent='Processing '+files.length+' page'+(files.length!==1?'s':'')+'...';
+  pagesBase64=[];document.getElementById('pagesPreview').innerHTML='';
+  Promise.all(files.map(function(f){
+    return new Promise(function(res){
+      var r=new FileReader();
+      r.onload=function(e){compressImage(e.target.result,900,0.72).then(res);};
+      r.readAsDataURL(f);
+    });
+  })).then(function(results){
+    pagesBase64=results;
+    document.getElementById('fileCount').textContent=results.length+' page'+(results.length!==1?'s':'')+' ready';
+    document.getElementById('pagesPreview').innerHTML=results.map(function(src){return '<img class="page-thumb" src="'+src+'" alt="page"/>';}).join('');
+  });
+}
+
+function addTitle(){
+  var name=document.getElementById('titleName').value.trim();
+  var desc=document.getElementById('titleDesc').value.trim();
+  if(!name){alert('Please enter a manga name.');return;}
+  if(!coverBase64){alert('Please upload a cover image.');return;}
+  var titles=getTitles();
+  titles.unshift({id:uid(),name:name,cover:coverBase64,description:desc,addedAt:Date.now()});
+  try{
+    saveTitles(titles);
+  }catch(e){
+    alert('Storage full! Try using a smaller cover image.');
+    return;
+  }
+  document.getElementById('titleName').value='';document.getElementById('titleDesc').value='';
+  document.getElementById('coverPreview').style.display='none';document.getElementById('coverFile').value='';
+  coverBase64=null;
+  var f=document.getElementById('titleSuccess');f.classList.add('show');setTimeout(function(){f.classList.remove('show');},3000);
+  populateTitleSelect();renderHome();
+}
+
+function populateTitleSelect(){
+  var titles=getTitles();
+  var sel=document.getElementById('chapterTitle');
+  var cur=sel.value;
+  sel.innerHTML='<option value="">&#8212; Select a manga &#8212;</option>'+titles.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>';}).join('');
+  if(cur)sel.value=cur;
+}
+
+function addChapter(){
+  var titleId=document.getElementById('chapterTitle').value;
+  var num=document.getElementById('chapterNum').value.trim();
+  var name=document.getElementById('chapterName').value.trim();
+  if(!titleId){alert('Please select a manga title.');return;}
+  if(!num){alert('Please enter a chapter number.');return;}
+  if(!pagesBase64.length){alert('Please upload at least one page.');return;}
+  var chapters=getChapters();
+  chapters.push({id:uid(),titleId:titleId,number:Number(num),name:name,pages:pagesBase64,addedAt:Date.now()});
+  try{
+    saveChapters(chapters);
+  }catch(e){
+    alert('Storage full! The images may be too large even after compression. Try uploading fewer pages at once, or use lower-resolution images.');
+    return;
+  }
+  document.getElementById('chapterNum').value='';document.getElementById('chapterName').value='';
+  document.getElementById('chapterTitle').value='';document.getElementById('pagesFile').value='';
+  document.getElementById('fileCount').textContent='';document.getElementById('pagesPreview').innerHTML='';
+  pagesBase64=[];
+  var f=document.getElementById('chapterSuccess');f.classList.add('show');setTimeout(function(){f.classList.remove('show');},3000);
+}
+
+document.getElementById('passInput').addEventListener('keydown',function(e){if(e.key==='Enter')submitPassword();});
+document.getElementById('ratingInput').addEventListener('keydown',function(e){if(e.key==='Enter')submitQ2();});
+document.getElementById('loginModal').addEventListener('click',function(e){if(e.target===this)closeLoginModal();});
+
+// Wait for DOM to be fully ready before init
+function init(){
+  if(isBanned())localStorage.removeItem(KEY_SESSION);
+  updateNavBadge();
+  renderHome();
+  // If already logged in as admin, go to admin page
+  if(isAdmin()&&window.location.hash==='#admin'){populateTitleSelect();showPage('admin');}
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+</script>
+</body>
+</html>
